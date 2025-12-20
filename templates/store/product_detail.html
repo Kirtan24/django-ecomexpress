@@ -73,10 +73,24 @@
             </div>
             <!-- row.// -->
             <hr />
-            <a href="./product-detail.html" class="btn btn-primary">
+            {% if product.stock > 0 %} {% if in_cart %}
+            <a href="#" class="btn btn-success">
+              <span class="text">Added to cart</span>
+              <i class="fas fa-check"></i>
+            </a>
+            <a href="{% url 'cart' %}" class="btn btn-secondary">
+              <i class="fa fa-shopping-cart"></i>
+            </a>
+            {% else %}
+            <a href="{% url 'add_cart' product.id %}" class="btn btn-primary">
               <span class="text">Add to cart</span>
               <i class="fas fa-shopping-cart"></i>
             </a>
+            {% endif %} {% else %}
+            <div class="text-danger">
+              <strong>Out of Stock</strong>
+            </div>
+            {% endif %}
           </article>
           <!-- product-info-aside .// -->
         </main>
@@ -124,5 +138,25 @@
   <!-- container .//  -->
 </section>
 <!-- ========================= SECTION CONTENT END// ========================= -->
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const input = document.getElementById("quantity");
+    const minus = document.querySelector(".qty-minus");
+    const plus = document.querySelector(".qty-plus");
+
+    minus.addEventListener("click", () => {
+      if (input.value > input.min) {
+        input.value--;
+      }
+    });
+
+    plus.addEventListener("click", () => {
+      if (input.value < input.max) {
+        input.value++;
+      }
+    });
+  });
+</script>
 
 {% endblock %}
