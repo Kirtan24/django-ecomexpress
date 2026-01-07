@@ -1,146 +1,164 @@
-{% extends "layout.html" %} {% load static %} {% block content %}
-<section class="section-content padding-y bg">
-  <div class="container">
-    <!-- ============================ COMPONENT 1 ================================= -->
+{% extends 'layout.html' %} {% load static %} {% block content %}
+  <section class="section-content padding-y bg">
+    <div class="container">
+      <div class="row">
+        {% if cart_items %}
+          <aside class="col-lg-9 col-md-12 mb-4">
+            <div class="card">
+              <!-- Desktop View -->
+              <div class="table-responsive d-none d-md-block">
+                <table class="table table-borderless table-shopping-cart">
+                  <thead class="text-muted">
+                    <tr class="small text-uppercase">
+                      <th scope="col">Product</th>
+                      <th scope="col" class="text-center">Quantity</th>
+                      <th scope="col" class="text-right">Price</th>
+                      <th scope="col" class="text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for cart_item in cart_items %}
+                      <tr>
+                        <td>
+                          <figure class="itemside align-items-center">
+                            <div class="aside">
+                              <img src="{{ cart_item.product.image.url }}" class="img-sm" alt="{{ cart_item.product.product_name }}" />
+                            </div>
+                            <figcaption class="info">
+                              <a href="{{ cart_item.product.get_url }}" class="link-primary">{{ cart_item.product.product_name }}</a>
+                              <p class="text-muted small">
+                                Color: <span class="text-dark">{{ cart_item.color }}</span> <br />
+                                Size: <span class="text-dark">{{ cart_item.size }}</span>
+                              </p>
+                            </figcaption>
+                          </figure>
+                        </td>
+                        <td class="text-center">
+                          <div class="col">
+                            <div class="input-group input-spinner">
+                              <div class="input-group-prepend">
+                                <a href="{% url 'remove_quantity' cart_item.product.id %}" class="btn btn-light" id="button-minus"><i class="fa fa-minus"></i></a>
+                              </div>
+                              <input type="text" class="form-control" value="{{ cart_item.quantity }}" />
+                              <div class="input-group-append">
+                                <a href="{% url 'add_cart' cart_item.product.id %}" class="btn btn-light" id="button-plus"><i class="fa fa-plus"></i></a>
+                              </div>
+                            </div>
+                            <!-- input-group.// -->
+                          </div>
+                        </td>
+                        <td class="text-right">
+                          <div class="price-wrap">
+                            <var class="price">${{ cart_item.sub_total }}</var>
+                            <small class="text-muted d-block">${{ cart_item.product.price }} each</small>
+                          </div>
+                        </td>
+                        <td class="text-right">
+                          <a href="{% url 'remove_cart' cart_item.product.id %}" class="btn btn-md btn-danger"><i class="fa fa-trash"></i> Remove</a>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
 
-    <div class="row">
-      {% if cart_items %}
-      <aside class="col-lg-9">
-        <div class="card">
-          <table class="table table-borderless table-shopping-cart">
-            <thead class="text-muted">
-              <tr class="small text-uppercase">
-                <th scope="col">Product</th>
-                <th scope="col" width="120">Quantity</th>
-                <th scope="col" width="120">Price</th>
-                <th scope="col" class="text-right" width="200"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for cart_item in cart_items %}
-              <tr>
-                <td>
-                  <figure class="itemside align-items-center">
-                    <div class="aside">
-                      <img
-                        src="{{cart_item.product.image.url}}"
-                        class="img-sm"
-                      />
-                    </div>
-                    <figcaption class="info">
-                      <a href="{{ cart_item.product.get_url }}" class="link-primary"
-                        >{{cart_item.product.product_name}}</a
-                      >
-                      <p class="text-muted small">Color: 25 Mpx <br> Size: Canon</p>
-                    </figcaption>
-                  </figure>
-                </td>
-                <td>
-                  <!-- col.// -->
-                  <div class="col">
-                    <div class="input-group input-spinner">
-                      <div class="input-group-prepend">
-                        <a
-                          href="{% url 'remove_quantity' cart_item.product.id %}"
-                          class="btn btn-light"
-                          id="button-minus"
-                        >
-                          <i class="fa fa-minus"></i>
-                        </a>
+              <!-- Mobile View -->
+              <div class="d-md-none">
+                {% for cart_item in cart_items %}
+                  <div class="card mb-3 border-0">
+                    <div class="card-body p-3">
+                      <!-- Product Image and Name in One Row -->
+                      <div class="row mb-3">
+                        <div class="col-4">
+                          <img src="{{ cart_item.product.image.url }}" alt="{{ cart_item.product.product_name }}" style="width: 100%; height: auto; border-radius: 8px;" />
+                        </div>
+                        <div class="col-8 d-flex flex-column justify-content-center">
+                          <h6 class="mb-2"><a href="{{ cart_item.product.get_url }}" class="link-primary text-decoration-none">{{ cart_item.product.product_name }}</a></h6>
+                          <var class="h6" style="color: #2196F3;">${{ cart_item.sub_total }}</var>
+                          <small class="text-muted">${{ cart_item.product.price }} each</small>
+                        </div>
                       </div>
-                      <input
-                        type="text"
-                        class="form-control"
-                        value="{{ cart_item.quantity }}"
-                      />
-                      <div class="input-group-append">
-                        <a
-                          href="{% url 'add_cart' cart_item.product.id %}"
-                          class="btn btn-light"
-                          id="button-plus"
-                        >
-                          <i class="fa fa-plus"></i>
-                        </a>
+
+                      <!-- Product Details -->
+                      <div class="mb-3 pb-3" style="border-bottom: 1px solid #f0f0f0;">
+                        <p class="text-muted small mb-1">
+                          <strong>Color:</strong> <span class="text-dark">Silver</span>
+                        </p>
+                        <p class="text-muted small mb-0">
+                          <strong>Size:</strong> <span class="text-dark">M</span>
+                        </p>
+                      </div>
+
+                      <!-- Quantity Control and Remove Button -->
+                      <div class="row align-items-center">
+                        <div class="col">
+                          <div class="input-group input-spinner">
+                            <div class="input-group-prepend">
+                              <a href="{% url 'remove_quantity' cart_item.product.id %}" class="btn btn-light" id="button-minus"><i class="fa fa-minus"></i></a>
+                            </div>
+                            <input type="text" class="form-control" value="{{ cart_item.quantity }}" />
+                            <div class="input-group-append">
+                              <a href="{% url 'add_cart' cart_item.product.id %}" class="btn btn-light" id="button-plus"><i class="fa fa-plus"></i></a>
+                            </div>
+                          </div>
+                          <!-- input-group.// -->
+                        </div>
+                        <div class="col-6 text-right">
+                          <a href="{% url 'remove_cart' cart_item.product.id %}" class="btn btn-md btn-danger"><i class="fa fa-trash"></i> Remove</a>
+                        </div>
                       </div>
                     </div>
-                    <!-- input-group.// -->
                   </div>
-                  <!-- col.// -->
-                </td>
-                <td>
-                  <div class="price-wrap">
-                    <var class="price">${{ cart_item.sub_total}}</var>
-                    <small class="text-muted">
-                      ${{ cart_item.product.price }} each
-                    </small>
-                  </div>
-                  <!-- price-wrap .// -->
-                </td>
-                <td class="text-right">
-                  <a href="{% url 'remove_cart' cart_item.product.id %}" class="btn btn-danger"> Remove</a>
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        <!-- card.// -->
-      </aside>
-      <!-- col.// -->
-      <aside class="col-lg-3">
-        <div class="card">
-          <div class="card-body">
-            <dl class="dlist-align">
-              <dt>Total price:</dt>
-              <dd class="text-right">${{total}}</dd>
-            </dl>
-            <dl class="dlist-align">
-              <dt>Tax:</dt>
-              <dd class="text-right">${{tax}}</dd>
-            </dl>
-            <dl class="dlist-align">
-              <dt>Total:</dt>
-              <dd class="text-right text-dark b">
-                <strong>${{grand_total}}</strong>
-              </dd>
-            </dl>
-            <hr />
-            <p class="text-center mb-3">
-              <img
-                src="{% static './images/misc/payments.png' %} "
-                height="26"
-              />
-            </p>
-            <a href="./place-order.html" class="btn btn-primary btn-block">
-              Checkout
-            </a>
-            <a href="{% url 'store' %}" class="btn btn-light btn-block"
-              >Continue Shopping</a
-            >
+                {% endfor %}
+              </div>
+            </div>
+          </aside>
+          <!-- col.// -->
+          <aside class="col-lg-3 col-md-12 mt-3 mt-lg-0">
+            <div class="card sticky-top" style="top: 20px;">
+              <div class="card-body">
+                <h6 class="mb-3">Order Summary</h6>
+                <hr />
+                <dl class="dlist-align">
+                  <dt>Subtotal:</dt>
+                  <dd class="text-right">${{ total }}</dd>
+                </dl>
+                <dl class="dlist-align">
+                  <dt>Tax (2%):</dt>
+                  <dd class="text-right">${{ tax }}</dd>
+                </dl>
+                <dl class="dlist-align">
+                  <dt>
+                    <strong>Total:</strong>
+                  </dt>
+                  <dd class="text-right"><strong style="font-size: 1.3em; color: #2196F3;">${{ grand_total }}</strong></dd>
+                </dl>
+                <hr />
+                <p class="text-center mb-3">
+                  <img src="{% static './images/misc/payments.png' %}" height="26" alt="Payment methods" />
+                </p>
+                <a href="./place-order.html" class="btn btn-primary btn-block mb-2"><i class="fa fa-lock"></i> Proceed to Checkout</a>
+                <a href="{% url 'store' %}" class="btn btn-light btn-block"><i class="fa fa-shopping-bag"></i> Continue Shopping</a>
+              </div>
+            </div>
+          </aside>
+          <!-- col.// -->
+        {% else %}
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body text-center" style="padding: 80px 20px;">
+                <i class="fa fa-shopping-cart" style="font-size: 64px; color: #ddd; margin-bottom: 20px;"></i>
+                <h3 class="text-muted mb-2">Your Cart is Empty</h3>
+                <p class="text-muted mb-4">You haven't added any items to your cart yet.</p>
+                <a href="{% url 'store' %}" class="btn btn-primary btn-lg"><i class="fa fa-shopping-bag"></i> Start Shopping</a>
+              </div>
+            </div>
           </div>
-          <!-- card-body.// -->
-        </div>
-        <!-- card.// -->
-      </aside>
-      <!-- col.// -->
-      {% else %}
-      <div class="col-12">
-        <div class="card">
-          <div class="card-body text-center" style="padding: 60px 20px;">
-            <i class="fa fa-shopping-cart" style="font-size: 48px; color: #ccc; margin-bottom: 20px;"></i>
-            <h3 class="text-muted">Your Cart is Empty</h3>
-            <p class="text-muted" style="margin-bottom: 30px;">You haven't added any items to your cart yet.</p>
-            <a href="{% url 'store' %}" class="btn btn-primary">
-              Continue Shopping
-            </a>
-          </div>
-        </div>
+        {% endif %}
       </div>
-      {% endif %}
-    <!-- row.// -->
-    <!-- ============================ COMPONENT 1 END .// ================================= -->
-  </div>
-  <!-- container .//  -->
-</section>
-<!-- ========================= SECTION CONTENT END// ========================= -->
+      <!-- row.// -->
+    </div>
+    <!-- container .// -->
+  </section>
+  <!-- ========================= SECTION CONTENT END// ========================= -->
 {% endblock %}
